@@ -58,12 +58,15 @@ function wrms_remove_post_type_meta(string $post_type, string $post_status = 'pu
         ],
     ]);
 
+    $candidates = [
+        'product' => 'wrms_product_candidates',
+        'attachment' => 'wrms_media_candidates',
+    ][$post_type] ?? 'wrms_post_candidates';
+
     $removed = 0;
     foreach ($posts as $post_id) {
-        delete_post_meta($post_id, 'rank_math_title');
-        delete_post_meta($post_id, 'rank_math_description');
-        delete_post_meta($post_id, 'rank_math_focus_keyword');
-        delete_post_meta($post_id, '_wrms_synced');
+        // Only what the plugin wrote; titles and descriptions written in Rank Math stay
+        wrms_unfill_meta('post', $post_id, $candidates($post_id));
         $removed++;
     }
 
@@ -163,8 +166,7 @@ function wrms_sync_next_product_handler(): void
     foreach ($posts as $post) {
         $product = wc_get_product($post->ID);
         if ($product) {
-            wrms_maybe_sync_product($post->ID, null, true);
-            update_post_meta($post->ID, '_wrms_synced', '1');
+            wrms_sync_product_meta($post->ID);
             $processed_items[] = ['id' => $post->ID, 'title' => $product->get_name()];
         }
     }
@@ -193,7 +195,7 @@ function wrms_sync_next_category_handler(): void
 
     if (!empty($categories) && !is_wp_error($categories)) {
         foreach ($categories as $category) {
-            wrms_maybe_sync_category($category->term_id, $category->term_taxonomy_id);
+            wrms_sync_category_meta($category->term_id);
             $processed_ids[] = $category->term_id;
             $processed_items[] = ['id' => $category->term_id, 'name' => $category->name];
         }
@@ -216,8 +218,7 @@ function wrms_sync_next_page_handler(): void
     $processed_items = [];
 
     foreach ($pages as $page) {
-        wrms_maybe_sync_page($page->ID, $page, true);
-        update_post_meta($page->ID, '_wrms_synced', '1');
+        wrms_sync_post_meta($page->ID);
         $processed_items[] = ['id' => $page->ID, 'title' => $page->post_title];
     }
 
@@ -234,8 +235,7 @@ function wrms_sync_next_media_handler(): void
     $processed_items = [];
 
     foreach ($media_items as $media) {
-        wrms_maybe_sync_media($media->ID);
-        update_post_meta($media->ID, '_wrms_synced', '1');
+        wrms_sync_media_meta($media->ID);
         $processed_items[] = ['id' => $media->ID, 'title' => $media->post_title];
     }
 
@@ -252,8 +252,7 @@ function wrms_sync_next_post_handler(): void
     $processed_items = [];
 
     foreach ($posts as $post) {
-        wrms_maybe_sync_post($post->ID, $post, true);
-        update_post_meta($post->ID, '_wrms_synced', '1');
+        wrms_sync_post_meta($post->ID);
         $processed_items[] = ['id' => $post->ID, 'title' => $post->post_title];
     }
 
@@ -288,10 +287,7 @@ function wrms_remove_category_meta_handler(): void
     $removed = 0;
     if (!is_wp_error($categories)) {
         foreach ($categories as $term_id) {
-            delete_term_meta($term_id, 'rank_math_title');
-            delete_term_meta($term_id, 'rank_math_description');
-            delete_term_meta($term_id, 'rank_math_focus_keyword');
-            delete_term_meta($term_id, '_wrms_synced');
+            wrms_unfill_meta('term', $term_id, wrms_category_candidates($term_id));
             $removed++;
         }
     }
@@ -393,25 +389,12 @@ function wrms_refresh_sitemap_handler(): void
 {
     wrms_verify_ajax_request();
 
-    // Ping search engines to refresh sitemap
-    $sitemap_url = get_home_url() . '/sitemap_index.xml';
-
-    // Ping Google
-    wp_remote_get('https://www.google.com/ping?sitemap=' . urlencode($sitemap_url), [
-        'timeout' => 5,
-        'blocking' => false,
-    ]);
-
-    // Ping Bing
-    wp_remote_get('https://www.bing.com/ping?sitemap=' . urlencode($sitemap_url), [
-        'timeout' => 5,
-        'blocking' => false,
-    ]);
-
+    // Google and Bing no longer take sitemap pings; Rank Math's sitemap is
+    // rebuilt from a cleared cache and found through robots.txt.
     // Clear RankMath sitemap cache if available
     if (class_exists('RankMath\\Sitemap\\Cache')) {
         \RankMath\Sitemap\Cache::invalidate_storage();
     }
 
-    wp_send_json_success(['message' => 'Sitemap refresh triggered. Search engines have been notified.']);
+    wp_send_json_success(['message' => 'Sitemap cache cleared: the sitemap is rebuilt on its next visit.']);
 }

@@ -31,119 +31,6 @@ add_filter('wrms_noindex_date_archives', function (): bool {
 });
 
 // =============================================================================
-// CORE RANKMATH FILTERS
-// =============================================================================
-
-add_filter('rank_math/frontend/title', 'wrms_modify_rankmath_title', 10, 2);
-add_filter('rank_math/frontend/description', 'wrms_modify_rankmath_description', 10, 2);
-add_filter('rank_math/frontend/canonical', 'wrms_modify_rankmath_canonical', 10, 2);
-add_filter('rank_math/focus_keyword', 'wrms_modify_rankmath_focus_keyword', 10, 2);
-add_filter('rank_math/schema/product', 'wrms_add_product_schema', 10, 2);
-
-/**
- * Modify RankMath title for products.
- */
-function wrms_modify_rankmath_title(string $title, mixed $object = null): string
-{
-    if (is_product() && $object instanceof WP_Post) {
-        $product = wc_get_product($object->ID);
-        if ($product) {
-            return $product->get_name();
-        }
-    }
-    return $title;
-}
-
-/**
- * Modify RankMath description for products.
- */
-function wrms_modify_rankmath_description(string $description, mixed $object = null): string
-{
-    if (is_product() && $object instanceof WP_Post) {
-        $product = wc_get_product($object->ID);
-        if ($product) {
-            $short_description = $product->get_short_description();
-            return wp_trim_words(
-                $short_description ?: $product->get_description(),
-                30,
-                '...'
-            );
-        }
-    }
-    return $description;
-}
-
-/**
- * Modify RankMath canonical URL for products.
- */
-function wrms_modify_rankmath_canonical(string $canonical, mixed $object = null): string
-{
-    if (is_product() && $object instanceof WP_Post) {
-        $product = wc_get_product($object->ID);
-        if ($product) {
-            return get_permalink($product->get_id());
-        }
-    }
-    return $canonical;
-}
-
-/**
- * Modify RankMath focus keyword for products.
- */
-function wrms_modify_rankmath_focus_keyword(string $focus_keyword, int $post_id): string
-{
-    if (get_post_type($post_id) === 'product') {
-        $product = wc_get_product($post_id);
-        if ($product) {
-            return $product->get_name();
-        }
-    }
-    return $focus_keyword;
-}
-
-/**
- * Add product data to RankMath's schema.
- */
-function wrms_add_product_schema(array $schema, mixed $object): array
-{
-    if (!is_product() || !$object instanceof WP_Post) {
-        return $schema;
-    }
-
-    $product = wc_get_product($object->ID);
-    if (!$product) {
-        return $schema;
-    }
-
-    $schema['product'] = [
-        '@type' => 'Product',
-        'name' => $product->get_name(),
-        'description' => $product->get_short_description(),
-        'sku' => $product->get_sku(),
-        'price' => $product->get_price(),
-        'priceCurrency' => get_woocommerce_currency(),
-        'availability' => $product->is_in_stock() ? 'InStock' : 'OutOfStock',
-    ];
-
-    // Add product image
-    $image_id = $product->get_image_id();
-    if ($image_id) {
-        $schema['product']['image'] = wp_get_attachment_url($image_id);
-    }
-
-    // Add product brand
-    $brands = wp_get_post_terms($product->get_id(), 'product_brand');
-    if (!empty($brands) && !is_wp_error($brands)) {
-        $schema['product']['brand'] = [
-            '@type' => 'Brand',
-            'name' => $brands[0]->name,
-        ];
-    }
-
-    return $schema;
-}
-
-// =============================================================================
 // OPEN GRAPH & TWITTER CARDS AUTOMATION
 // =============================================================================
 
@@ -282,10 +169,10 @@ function wrms_auto_og_title(string $title): string
 // SECONDARY KEYWORDS AUTOMATION
 // =============================================================================
 
-add_filter('rank_math/focus_keyword', 'wrms_add_secondary_keywords', 20, 2);
-
 /**
- * Auto-generate secondary focus keywords from product attributes, categories, tags.
+ * Focus keywords for a product: the given keyword (its name) followed by its
+ * categories, tags, first attribute values and brand, at most five. The
+ * sync writes them only when the product has no focus keyword yet.
  */
 function wrms_add_secondary_keywords(string $focus_keyword, int $post_id): string
 {
@@ -300,8 +187,11 @@ function wrms_add_secondary_keywords(string $focus_keyword, int $post_id): strin
 
     $keywords = [$focus_keyword];
 
-    // Add keywords from product categories
-    $categories = wp_get_post_terms($post_id, 'product_cat', ['fields' => 'names']);
+    // Add keywords from product categories, leaving out the default "Uncategorized"
+    $categories = wp_get_post_terms($post_id, 'product_cat', [
+        'fields' => 'names',
+        'exclude' => [(int) get_option('default_product_cat', 0)],
+    ]);
     if (!is_wp_error($categories) && !empty($categories)) {
         $keywords = [...$keywords, ...array_slice($categories, 0, 2)];
     }
@@ -342,22 +232,6 @@ function wrms_add_secondary_keywords(string $focus_keyword, int $post_id): strin
     $keywords = array_slice($keywords, 0, 5);
 
     return implode(', ', $keywords);
-}
-
-/**
- * Store secondary keywords in meta for RankMath.
- */
-add_action('save_post_product', 'wrms_save_secondary_keywords', 20, 1);
-function wrms_save_secondary_keywords(int $post_id): void
-{
-    if (wp_is_post_autosave($post_id) || wp_is_post_revision($post_id)) {
-        return;
-    }
-
-    $keywords = wrms_add_secondary_keywords('', $post_id);
-    if (!empty($keywords)) {
-        update_post_meta($post_id, 'rank_math_focus_keyword', $keywords);
-    }
 }
 
 // =============================================================================

@@ -10,14 +10,14 @@ In summary, the plugin checks:
 
 - If auto-sync is enabled (for automatic syncing on save/edit)
 - If RankMath is active
-- If the specific RankMath meta fields are empty
+- If the specific RankMath meta fields are empty (fields that already have a value are never replaced)
 - If all these conditions are met, it copies the WooCommerce data to RankMath fields
 
 ## Features
 
 - Sync's: WordPress pages, WordPress Media, WooCommerce product, categories, and tag information - Copies titles, descriptions, and focus keywords with RankMath meta fields.
 - Bulk optimizing
-- Remove RankMath meta information from everything mentuned above.
+- Remove the RankMath meta information the plugin wrote from everything mentioned above. Titles, descriptions and keywords written in RankMath, or changed there after a sync, are kept.
 - Bulk downloading URL's - Products, Pages, Categories, Tags
 
 ## Installation
