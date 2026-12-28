@@ -34,8 +34,8 @@ In summary, the plugin checks:
 
 ## Requirements
 
-- WordPress 6.0 or higher
-- PHP 7.4 or higher
+- WordPress 6.8 or higher
+- PHP 8.2 or higher
 - RankMath SEO plugin
 
 <!-- OPENWPCLUB_SPONSORS_START -->
