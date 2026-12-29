@@ -503,11 +503,13 @@
 
       const noindexOutOfStock = $("#noindex-out-of-stock")?.checked ? "1" : "0";
       const noindexDateArchives = $("#noindex-date-archives")?.checked ? "1" : "0";
+      const keepData = $("#wrms-keep-data")?.checked ? "yes" : "no";
 
       try {
         await ajax("wrms_save_automation_settings", {
           noindex_out_of_stock: noindexOutOfStock,
           noindex_date_archives: noindexDateArchives,
+          keep_data: keepData,
         });
 
         setText(saveAutomationBtn, "Saved!");
