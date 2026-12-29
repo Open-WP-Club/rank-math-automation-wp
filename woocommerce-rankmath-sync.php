@@ -3,7 +3,7 @@
  * Plugin Name:             WordPress RankMath Sync
  * Plugin URI:              https://github.com/MrGKanev/wo-rank-math-automation/
  * Description:             Copies WooCommerce product, category, WordPress post, page, and media information to RankMath's meta information.
- * Version:                 0.0.8
+ * Version:                 0.1.0
  * Author:                  Gabriel Kanev
  * Author URI:              https://gkanev.com
  * License:                 GPL-2.0 License
@@ -12,6 +12,7 @@
  * Requires PHP:            8.2
  * Tested up to:            7.1.4
  * License URI: https://www.gnu.org/licenses/gpl-2.0.html
+ * Text Domain:             woocommerce-rankmath-sync
  */
 
 // Exit if accessed directly.
@@ -20,9 +21,18 @@ if (!defined('ABSPATH')) {
 }
 
 // Define plugin constants
-define('WRMS_VERSION', '0.0.8');
+define('WRMS_VERSION', '0.1.0');
 define('WRMS_PLUGIN_DIR', plugin_dir_path(__FILE__));
 define('WRMS_PLUGIN_URL', plugin_dir_url(__FILE__));
+
+/**
+ * Whether WooCommerce is loaded. Rank Math is the only required plugin: the
+ * product and product category features run only when WooCommerce is there.
+ */
+function wrms_wc_active(): bool
+{
+    return function_exists('WC');
+}
 
 // Include other plugin files
 require_once WRMS_PLUGIN_DIR . 'admin/admin-menu.php';

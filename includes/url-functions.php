@@ -28,6 +28,9 @@ function wrms_get_all_category_urls()
   );
   $categories = get_terms($args);
   $urls = array();
+  if (is_wp_error($categories)) {
+    return $urls;
+  }
   foreach ($categories as $category) {
     $urls[] = get_term_link($category);
   }

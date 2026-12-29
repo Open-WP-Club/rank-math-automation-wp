@@ -53,17 +53,17 @@ function wrms_count_synced_terms(string $taxonomy): int
 function wrms_calculate_and_cache_stats(): array
 {
     // Get totals (these are already optimized by WordPress)
-    $total_products = (int) wp_count_posts('product')->publish;
+    $total_products = wrms_wc_active() ? (int) wp_count_posts('product')->publish : 0;
     $total_pages = (int) wp_count_posts('page')->publish;
     $total_media = (int) wp_count_posts('attachment')->inherit;
-    $total_categories = (int) wp_count_terms('product_cat');
+    $total_categories = wrms_wc_active() ? (int) wp_count_terms('product_cat') : 0;
     $total_posts = (int) wp_count_posts('post')->publish;
 
     // Get synced counts using optimized queries
-    $synced_products = wrms_count_synced_posts('product', 'publish');
+    $synced_products = wrms_wc_active() ? wrms_count_synced_posts('product', 'publish') : 0;
     $synced_pages = wrms_count_synced_posts('page', 'publish');
     $synced_media = wrms_count_synced_posts('attachment', 'inherit');
-    $synced_categories = wrms_count_synced_terms('product_cat');
+    $synced_categories = wrms_wc_active() ? wrms_count_synced_terms('product_cat') : 0;
     $synced_posts = wrms_count_synced_posts('post', 'publish');
 
     $total_items = $total_products + $total_pages + $total_media + $total_categories + $total_posts;

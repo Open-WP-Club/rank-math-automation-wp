@@ -348,3 +348,17 @@ html {
         margin-top: 1.25rem;
     }
 }
+/* The panels bring their own light backgrounds, so they bring their text
+   colour too: an admin dark mode (Adminova's, for one) would otherwise leave
+   its light text on them. */
+.wrms-tab-link,
+.wrms-tab-content,
+.wrms-status-box,
+.wrms-stats-box,
+.wrms-automation-settings {
+    color: #1d2327;
+}
+
+.wrap.wrms-admin-page :is(.wrms-tab-content, .wrms-status-box, .wrms-stats-box) :is(h1, h2, h3, h4, p, label, th, td, li, span, strong, .description, pre, code) {
+    color: inherit;
+}
