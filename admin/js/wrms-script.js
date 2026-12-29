@@ -81,6 +81,12 @@
     if (el) el.innerHTML = html;
   }
 
+  function escapeHtml(text) {
+    const div = document.createElement("div");
+    div.textContent = String(text ?? "");
+    return div.innerHTML;
+  }
+
   function appendHtml(el, html) {
     if (el) el.insertAdjacentHTML("beforeend", html);
   }
@@ -287,7 +293,7 @@
             const title = item[config.titleKey] || item.name || item.title;
             appendHtml(
               $("#sync-log"),
-              `<p>Synced: ${title} (ID: ${item.id})</p>`
+              `<p>Synced: ${escapeHtml(title)} (ID: ${escapeHtml(item.id)})</p>`
             );
           });
 

@@ -73,7 +73,7 @@ function wrms_admin_page(): void
                     <img id="sync-loader" src="<?php echo esc_url(admin_url('images/spinner.gif')); ?>" style="display:none;" alt="Loading" />
                     <p id="sync-count"></p>
                     <div id="sync-log" class="sync-log">
-                        <?php esc_html_e('Sync logs will appear here once you start a sync process.', 'flavor'); ?>
+                        <?php esc_html_e('Sync logs will appear here once you start a sync process.', 'woocommerce-rankmath-sync'); ?>
                     </div>
                     <div id="progress-bar" class="progress-bar">
                         <div id="progress-bar-fill" class="progress-bar-fill"></div>
@@ -196,7 +196,7 @@ function wrms_admin_page(): void
                     <img id="download-loader" src="<?php echo esc_url(admin_url('images/spinner.gif')); ?>" style="display:none;" alt="Loading" />
                     <p id="download-count"></p>
                     <div id="download-log" class="sync-log">
-                        <?php esc_html_e('URL download logs will appear here once you start the download process.', 'flavor'); ?>
+                        <?php esc_html_e('URL download logs will appear here once you start the download process.', 'woocommerce-rankmath-sync'); ?>
                     </div>
                     <div id="download-progress-bar" class="progress-bar">
                         <div id="download-progress-bar-fill" class="progress-bar-fill"></div>

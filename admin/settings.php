@@ -71,10 +71,11 @@ function wrms_render_settings_page()
 }
 
 // Add settings link to plugin page
-add_filter('plugin_action_links_' . plugin_basename(__FILE__), 'wrms_add_settings_link');
+// (__FILE__ here is admin/settings.php: the filter is named after the main file.)
+add_filter('plugin_action_links_' . plugin_basename(WRMS_PLUGIN_DIR . 'woocommerce-rankmath-sync.php'), 'wrms_add_settings_link');
 function wrms_add_settings_link($links)
 {
-  $settings_link = '<a href="' . admin_url('options-general.php?page=woocommerce-rankmath-sync') . '">' . __('Settings') . '</a>';
+  $settings_link = '<a href="' . esc_url(admin_url('tools.php?page=woocommerce-rankmath-sync')) . '">' . esc_html__('Settings', 'woocommerce-rankmath-sync') . '</a>';
   array_unshift($links, $settings_link);
   return $links;
 }

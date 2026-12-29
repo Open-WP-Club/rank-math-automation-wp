@@ -58,7 +58,7 @@ function wrms_auto_og_image(string $image, mixed $object = null): string
     }
 
     // For products, use product image
-    if (is_product()) {
+    if (wrms_wc_active() && is_product()) {
         $product = wc_get_product($post_id);
         if ($product) {
             $image_id = $product->get_image_id();
@@ -74,7 +74,7 @@ function wrms_auto_og_image(string $image, mixed $object = null): string
     }
 
     // For product categories, use category thumbnail
-    if (is_product_category()) {
+    if (wrms_wc_active() && is_product_category()) {
         $term = get_queried_object();
         if ($term instanceof WP_Term) {
             $thumbnail_id = get_term_meta($term->term_id, 'thumbnail_id', true);
@@ -107,30 +107,30 @@ function wrms_auto_og_description(string $description): string
     }
 
     // For products
-    if (is_product()) {
+    if (wrms_wc_active() && is_product()) {
         $product = wc_get_product($post_id);
         if ($product) {
             $short_desc = $product->get_short_description();
             $text = $short_desc ?: $product->get_description();
-            return wp_trim_words(wp_strip_all_tags($text), 25, '...');
+            return wrms_seo_text($text, 25);
         }
     }
 
     // For product categories
-    if (is_product_category()) {
+    if (wrms_wc_active() && is_product_category()) {
         $term = get_queried_object();
         if ($term instanceof WP_Term && !empty($term->description)) {
-            return wp_trim_words(wp_strip_all_tags($term->description), 25, '...');
+            return wrms_seo_text($term->description, 25);
         }
     }
 
     // Fallback to excerpt or content
     if (has_excerpt($post_id)) {
-        return wp_trim_words(get_the_excerpt($post_id), 25, '...');
+        return wrms_seo_text(get_the_excerpt($post_id), 25);
     }
 
     $content = get_post_field('post_content', $post_id);
-    return wp_trim_words(wp_strip_all_tags($content), 25, '...');
+    return wrms_seo_text($content, 25);
 }
 
 /**
@@ -145,7 +145,7 @@ function wrms_auto_og_title(string $title): string
     $post_id = get_queried_object_id();
 
     // For products
-    if (is_product()) {
+    if (wrms_wc_active() && is_product()) {
         $product = wc_get_product($post_id);
         if ($product) {
             $price = $product->get_price();
@@ -155,7 +155,7 @@ function wrms_auto_og_title(string $title): string
     }
 
     // For product categories
-    if (is_product_category()) {
+    if (wrms_wc_active() && is_product_category()) {
         $term = get_queried_object();
         if ($term instanceof WP_Term) {
             return $term->name . ' - ' . get_bloginfo('name');
@@ -176,7 +176,7 @@ function wrms_auto_og_title(string $title): string
  */
 function wrms_add_secondary_keywords(string $focus_keyword, int $post_id): string
 {
-    if (get_post_type($post_id) !== 'product') {
+    if (!wrms_wc_active() || get_post_type($post_id) !== 'product') {
         return $focus_keyword;
     }
 
@@ -246,7 +246,7 @@ add_filter('rank_math/frontend/robots', 'wrms_smart_robots_meta', 10, 1);
 function wrms_smart_robots_meta(array $robots): array
 {
     // Noindex empty product categories
-    if (is_product_category()) {
+    if (wrms_wc_active() && is_product_category()) {
         $term = get_queried_object();
         if ($term instanceof WP_Term) {
             $product_count = $term->count;
@@ -258,7 +258,7 @@ function wrms_smart_robots_meta(array $robots): array
     }
 
     // Noindex out-of-stock products (optional - configurable)
-    if (is_product() && apply_filters('wrms_noindex_out_of_stock', false)) {
+    if (wrms_wc_active() && is_product() && apply_filters('wrms_noindex_out_of_stock', false)) {
         $product = wc_get_product(get_queried_object_id());
         if ($product && !$product->is_in_stock()) {
             $robots['index'] = 'noindex';
@@ -331,7 +331,7 @@ function wrms_auto_image_alt(array $attr, WP_Post $attachment, mixed $size): arr
 
     // Check if this image is attached to a product
     $parent_id = $attachment->post_parent;
-    if ($parent_id && get_post_type($parent_id) === 'product') {
+    if ($parent_id && wrms_wc_active() && get_post_type($parent_id) === 'product') {
         $product = wc_get_product($parent_id);
         if ($product) {
             // Check if it's the main product image
@@ -339,7 +339,7 @@ function wrms_auto_image_alt(array $attr, WP_Post $attachment, mixed $size): arr
                 $alt_text = $product->get_name();
             } else {
                 // It's a gallery image - add context
-                $alt_text = $product->get_name() . ' - ' . __('Product Image', 'flavor');
+                $alt_text = $product->get_name() . ' - ' . __('Product Image', 'woocommerce-rankmath-sync');
             }
 
             // Add category for more context
@@ -389,7 +389,7 @@ function wrms_bulk_update_image_alts(): int
     foreach ($images as $image) {
         $parent_type = get_post_type($image->post_parent);
 
-        if ($parent_type === 'product') {
+        if (wrms_wc_active() && $parent_type === 'product') {
             $product = wc_get_product($image->post_parent);
             if ($product) {
                 $alt_text = $product->get_name();
@@ -429,6 +429,7 @@ function wrms_bulk_update_alts_handler(): void
     $updated = wrms_bulk_update_image_alts();
     wp_send_json_success([
         'updated' => $updated,
-        'message' => sprintf(__('Updated ALT text for %d images.', 'flavor'), $updated),
+        /* translators: %d: number of images updated */
+        'message' => sprintf(__('Updated ALT text for %d images.', 'woocommerce-rankmath-sync'), $updated),
     ]);
 }

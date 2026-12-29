@@ -7,6 +7,10 @@ if (!defined('ABSPATH')) {
 // Helper function to get product URLs
 function wrms_get_product_urls($offset, $chunk_size)
 {
+  if (!wrms_wc_active()) {
+    return array('urls' => array(), 'total' => 0);
+  }
+
   $args = array(
     'post_type' => 'product',
     'posts_per_page' => $chunk_size,
@@ -15,7 +19,7 @@ function wrms_get_product_urls($offset, $chunk_size)
   );
 
   $product_ids = get_posts($args);
-  $total_products = wp_count_posts('product')->publish;
+  $total_products = wrms_wc_active() ? (int) wp_count_posts('product')->publish : 0;
   return array(
     'urls' => array_map('get_permalink', $product_ids),
     'total' => $total_products

@@ -119,14 +119,18 @@ add_action('wp_ajax_wrms_get_product_count', 'wrms_get_product_count_handler');
 function wrms_get_product_count_handler(): void
 {
     wrms_verify_ajax_request();
-    wp_send_json_success(['count' => (int) wp_count_posts('product')->publish]);
+    wp_send_json_success(['count' => wrms_wc_active() ? (int) wp_count_posts('product')->publish : 0]);
 }
 
 add_action('wp_ajax_wrms_get_category_count', 'wrms_get_category_count_handler');
 function wrms_get_category_count_handler(): void
 {
     wrms_verify_ajax_request();
-    wp_send_json_success(['count' => (int) wp_count_terms('product_cat')]);
+    // The count starts a run: forget the previous run's progress, which stays
+    // behind when the last batch fills the count exactly. Without this every
+    // other "Sync Categories" click found nothing to do.
+    delete_option('wrms_processed_categories');
+    wp_send_json_success(['count' => wrms_wc_active() ? (int) wp_count_terms('product_cat') : 0]);
 }
 
 add_action('wp_ajax_wrms_get_page_count', 'wrms_get_page_count_handler');
@@ -164,7 +168,7 @@ function wrms_sync_next_product_handler(): void
     $processed_items = [];
 
     foreach ($posts as $post) {
-        $product = wc_get_product($post->ID);
+        $product = wrms_wc_active() ? wc_get_product($post->ID) : null;
         if ($product) {
             wrms_sync_product_meta($post->ID);
             $processed_items[] = ['id' => $post->ID, 'title' => $product->get_name()];
