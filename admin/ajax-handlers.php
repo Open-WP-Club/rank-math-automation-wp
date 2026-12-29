@@ -380,6 +380,7 @@ function wrms_save_automation_settings_handler(): void
 
     update_option('wrms_noindex_out_of_stock', $noindex_out_of_stock);
     update_option('wrms_noindex_date_archives', $noindex_date_archives);
+    update_option('wrms_keep_data', 'yes' === ($_POST['keep_data'] ?? 'no') ? 'yes' : 'no');
 
     wp_send_json_success(['message' => 'Automation settings saved.']);
 }

@@ -162,6 +162,16 @@ function wrms_admin_page(): void
                                 <p class="description">Date archives are generally considered low-value for SEO.</p>
                             </td>
                         </tr>
+                        <tr>
+                            <th scope="row"><?php esc_html_e( 'Uninstall', 'woocommerce-rankmath-sync' ); ?></th>
+                            <td>
+                                <label>
+                                    <input type="checkbox" id="wrms-keep-data" name="wrms_keep_data" value="yes" <?php checked( 'yes', get_option( 'wrms_keep_data' ) ); ?> />
+                                    <?php esc_html_e( 'Keep data when the plugin is deleted', 'woocommerce-rankmath-sync' ); ?>
+                                </label>
+                                <p class="description"><?php esc_html_e( 'When unticked, deleting the plugin from the Plugins screen also removes its settings and data.', 'woocommerce-rankmath-sync' ); ?></p>
+                            </td>
+                        </tr>
                     </table>
                     <button id="save-automation-settings" class="button button-primary">Save Settings</button>
                 </div>
