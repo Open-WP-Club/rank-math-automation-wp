@@ -1,7 +1,7 @@
 <?php
 // Exit if accessed directly.
-if (!defined('ABSPATH')) {
-    exit;
+if ( ! defined( 'ABSPATH' ) ) {
+	exit;
 }
 
 /**
@@ -10,32 +10,34 @@ if (!defined('ABSPATH')) {
  * Loaded only from the rank_math/sitemap/providers filter, once Rank Math's
  * Provider interface exists.
  */
-class WRMS_Sitemap_Provider implements \RankMath\Sitemap\Providers\Provider
-{
-    public const TYPE = 'wrms-extra';
+class WRMS_Sitemap_Provider implements \RankMath\Sitemap\Providers\Provider {
 
-    public function handles_type($type)
-    {
-        return self::TYPE === $type;
-    }
+	public const TYPE = 'wrms-extra';
 
-    public function get_index_links($max_entries)
-    {
-        if (!wrms_saved_sitemap_urls('wrms_additional_urls')) {
-            return [];
-        }
+	public function handles_type( $type ) {
+		return self::TYPE === $type;
+	}
 
-        return [[
-            'loc' => \RankMath\Sitemap\Router::get_base_url(self::TYPE . '-sitemap.xml'),
-            'lastmod' => '',
-        ]];
-    }
+	public function get_index_links( $max_entries ) {
+		if ( ! wrms_saved_sitemap_urls( 'wrms_additional_urls' ) ) {
+			return [];
+		}
 
-    public function get_sitemap_links($type, $max_entries, $current_page)
-    {
-        return array_map(
-            static fn(string $url): array => ['loc' => $url, 'mod' => ''],
-            wrms_saved_sitemap_urls('wrms_additional_urls')
-        );
-    }
+		return [
+			[
+				'loc'     => \RankMath\Sitemap\Router::get_base_url( self::TYPE . '-sitemap.xml' ),
+				'lastmod' => '',
+			],
+		];
+	}
+
+	public function get_sitemap_links( $type, $max_entries, $current_page ) {
+		return array_map(
+			static fn( string $url ): array => [
+				'loc' => $url,
+				'mod' => '',
+			],
+			wrms_saved_sitemap_urls( 'wrms_additional_urls' )
+		);
+	}
 }

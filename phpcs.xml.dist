@@ -1,0 +1,29 @@
+<?xml version="1.0"?>
+<ruleset name="woocommerce-rankmath-sync">
+	<description>Coding standard for woocommerce-rankmath-sync: the shared Open WP Club rules.</description>
+
+	<file>woocommerce-rankmath-sync.php</file>
+	<file>uninstall.php</file>
+	<file>includes</file>
+	<file>admin</file>
+	<file>public</file>
+
+	<rule ref="OpenWPClub"/>
+
+	<rule ref="WordPress.WP.I18n">
+		<properties>
+			<property name="text_domain" type="array">
+				<element value="woocommerce-rankmath-sync"/>
+			</property>
+		</properties>
+	</rule>
+
+	<rule ref="WordPress.NamingConventions.PrefixAllGlobals">
+		<properties>
+			<property name="prefixes" type="array">
+				<element value="wrms"/>
+				<element value="woocommerce_rankmath_sync"/>
+			</property>
+		</properties>
+	</rule>
+</ruleset>

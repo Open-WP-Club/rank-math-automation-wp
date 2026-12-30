@@ -3,13 +3,13 @@
 declare(strict_types=1);
 
 // Exit if accessed directly.
-if (!defined('ABSPATH')) {
-    exit;
+if ( ! defined( 'ABSPATH' ) ) {
+	exit;
 }
 
 // Ensure the function to check if plugin is active is loaded
-if (!function_exists('is_plugin_active')) {
-    include_once ABSPATH . 'wp-admin/includes/plugin.php';
+if ( ! function_exists( 'is_plugin_active' ) ) {
+	include_once ABSPATH . 'wp-admin/includes/plugin.php';
 }
 
 // =============================================================================
@@ -19,150 +19,153 @@ if (!function_exists('is_plugin_active')) {
 /**
  * Filter: Read noindex_out_of_stock option value.
  */
-add_filter('wrms_noindex_out_of_stock', function (): bool {
-    return get_option('wrms_noindex_out_of_stock', '0') === '1';
-});
+add_filter(
+	'wrms_noindex_out_of_stock',
+	function (): bool {
+		return get_option( 'wrms_noindex_out_of_stock', '0' ) === '1';
+	}
+);
 
 /**
  * Filter: Read noindex_date_archives option value.
  */
-add_filter('wrms_noindex_date_archives', function (): bool {
-    return get_option('wrms_noindex_date_archives', '1') === '1';
-});
+add_filter(
+	'wrms_noindex_date_archives',
+	function (): bool {
+		return get_option( 'wrms_noindex_date_archives', '1' ) === '1';
+	}
+);
 
 // =============================================================================
 // OPEN GRAPH & TWITTER CARDS AUTOMATION
 // =============================================================================
 
-add_filter('rank_math/opengraph/facebook/og_image', 'wrms_auto_og_image', 10, 2);
-add_filter('rank_math/opengraph/facebook/og_image_secure_url', 'wrms_auto_og_image', 10, 2);
-add_filter('rank_math/opengraph/twitter/twitter_image', 'wrms_auto_og_image', 10, 2);
-add_filter('rank_math/opengraph/facebook/og_description', 'wrms_auto_og_description', 10);
-add_filter('rank_math/opengraph/twitter/twitter_description', 'wrms_auto_og_description', 10);
-add_filter('rank_math/opengraph/facebook/og_title', 'wrms_auto_og_title', 10);
-add_filter('rank_math/opengraph/twitter/twitter_title', 'wrms_auto_og_title', 10);
+add_filter( 'rank_math/opengraph/facebook/og_image', 'wrms_auto_og_image', 10, 2 );
+add_filter( 'rank_math/opengraph/facebook/og_image_secure_url', 'wrms_auto_og_image', 10, 2 );
+add_filter( 'rank_math/opengraph/twitter/twitter_image', 'wrms_auto_og_image', 10, 2 );
+add_filter( 'rank_math/opengraph/facebook/og_description', 'wrms_auto_og_description', 10 );
+add_filter( 'rank_math/opengraph/twitter/twitter_description', 'wrms_auto_og_description', 10 );
+add_filter( 'rank_math/opengraph/facebook/og_title', 'wrms_auto_og_title', 10 );
+add_filter( 'rank_math/opengraph/twitter/twitter_title', 'wrms_auto_og_title', 10 );
 
 /**
  * Auto-generate Open Graph image from product/post featured image.
  */
-function wrms_auto_og_image(string $image, mixed $object = null): string
-{
-    // If image already exists, don't override
-    if (!empty($image)) {
-        return $image;
-    }
+function wrms_auto_og_image( string $image, mixed $object = null ): string {
+	// If image already exists, don't override
+	if ( ! empty( $image ) ) {
+		return $image;
+	}
 
-    $post_id = get_queried_object_id();
-    if (!$post_id) {
-        return $image;
-    }
+	$post_id = get_queried_object_id();
+	if ( ! $post_id ) {
+		return $image;
+	}
 
-    // For products, use product image
-    if (wrms_wc_active() && is_product()) {
-        $product = wc_get_product($post_id);
-        if ($product) {
-            $image_id = $product->get_image_id();
-            if ($image_id) {
-                return wp_get_attachment_image_url($image_id, 'large') ?: $image;
-            }
-            // Try gallery images
-            $gallery_ids = $product->get_gallery_image_ids();
-            if (!empty($gallery_ids)) {
-                return wp_get_attachment_image_url($gallery_ids[0], 'large') ?: $image;
-            }
-        }
-    }
+	// For products, use product image
+	if ( wrms_wc_active() && is_product() ) {
+		$product = wc_get_product( $post_id );
+		if ( $product ) {
+			$image_id = $product->get_image_id();
+			if ( $image_id ) {
+				return wp_get_attachment_image_url( $image_id, 'large' ) ?: $image;
+			}
+			// Try gallery images
+			$gallery_ids = $product->get_gallery_image_ids();
+			if ( ! empty( $gallery_ids ) ) {
+				return wp_get_attachment_image_url( $gallery_ids[0], 'large' ) ?: $image;
+			}
+		}
+	}
 
-    // For product categories, use category thumbnail
-    if (wrms_wc_active() && is_product_category()) {
-        $term = get_queried_object();
-        if ($term instanceof WP_Term) {
-            $thumbnail_id = get_term_meta($term->term_id, 'thumbnail_id', true);
-            if ($thumbnail_id) {
-                return wp_get_attachment_image_url($thumbnail_id, 'large') ?: $image;
-            }
-        }
-    }
+	// For product categories, use category thumbnail
+	if ( wrms_wc_active() && is_product_category() ) {
+		$term = get_queried_object();
+		if ( $term instanceof WP_Term ) {
+			$thumbnail_id = get_term_meta( $term->term_id, 'thumbnail_id', true );
+			if ( $thumbnail_id ) {
+				return wp_get_attachment_image_url( $thumbnail_id, 'large' ) ?: $image;
+			}
+		}
+	}
 
-    // Fallback to featured image
-    if (has_post_thumbnail($post_id)) {
-        return get_the_post_thumbnail_url($post_id, 'large') ?: $image;
-    }
+	// Fallback to featured image
+	if ( has_post_thumbnail( $post_id ) ) {
+		return get_the_post_thumbnail_url( $post_id, 'large' ) ?: $image;
+	}
 
-    return $image;
+	return $image;
 }
 
 /**
  * Auto-generate Open Graph description.
  */
-function wrms_auto_og_description(string $description): string
-{
-    if (!empty($description)) {
-        return $description;
-    }
+function wrms_auto_og_description( string $description ): string {
+	if ( ! empty( $description ) ) {
+		return $description;
+	}
 
-    $post_id = get_queried_object_id();
-    if (!$post_id) {
-        return $description;
-    }
+	$post_id = get_queried_object_id();
+	if ( ! $post_id ) {
+		return $description;
+	}
 
-    // For products
-    if (wrms_wc_active() && is_product()) {
-        $product = wc_get_product($post_id);
-        if ($product) {
-            $short_desc = $product->get_short_description();
-            $text = $short_desc ?: $product->get_description();
-            return wrms_seo_text($text, 25);
-        }
-    }
+	// For products
+	if ( wrms_wc_active() && is_product() ) {
+		$product = wc_get_product( $post_id );
+		if ( $product ) {
+			$short_desc = $product->get_short_description();
+			$text       = $short_desc ?: $product->get_description();
+			return wrms_seo_text( $text, 25 );
+		}
+	}
 
-    // For product categories
-    if (wrms_wc_active() && is_product_category()) {
-        $term = get_queried_object();
-        if ($term instanceof WP_Term && !empty($term->description)) {
-            return wrms_seo_text($term->description, 25);
-        }
-    }
+	// For product categories
+	if ( wrms_wc_active() && is_product_category() ) {
+		$term = get_queried_object();
+		if ( $term instanceof WP_Term && ! empty( $term->description ) ) {
+			return wrms_seo_text( $term->description, 25 );
+		}
+	}
 
-    // Fallback to excerpt or content
-    if (has_excerpt($post_id)) {
-        return wrms_seo_text(get_the_excerpt($post_id), 25);
-    }
+	// Fallback to excerpt or content
+	if ( has_excerpt( $post_id ) ) {
+		return wrms_seo_text( get_the_excerpt( $post_id ), 25 );
+	}
 
-    $content = get_post_field('post_content', $post_id);
-    return wrms_seo_text($content, 25);
+	$content = get_post_field( 'post_content', $post_id );
+	return wrms_seo_text( $content, 25 );
 }
 
 /**
  * Auto-generate Open Graph title.
  */
-function wrms_auto_og_title(string $title): string
-{
-    if (!empty($title)) {
-        return $title;
-    }
+function wrms_auto_og_title( string $title ): string {
+	if ( ! empty( $title ) ) {
+		return $title;
+	}
 
-    $post_id = get_queried_object_id();
+	$post_id = get_queried_object_id();
 
-    // For products
-    if (wrms_wc_active() && is_product()) {
-        $product = wc_get_product($post_id);
-        if ($product) {
-            $price = $product->get_price();
-            $currency = get_woocommerce_currency_symbol();
-            return $product->get_name() . ($price ? " - {$currency}{$price}" : '');
-        }
-    }
+	// For products
+	if ( wrms_wc_active() && is_product() ) {
+		$product = wc_get_product( $post_id );
+		if ( $product ) {
+			$price    = $product->get_price();
+			$currency = get_woocommerce_currency_symbol();
+			return $product->get_name() . ( $price ? " - {$currency}{$price}" : '' );
+		}
+	}
 
-    // For product categories
-    if (wrms_wc_active() && is_product_category()) {
-        $term = get_queried_object();
-        if ($term instanceof WP_Term) {
-            return $term->name . ' - ' . get_bloginfo('name');
-        }
-    }
+	// For product categories
+	if ( wrms_wc_active() && is_product_category() ) {
+		$term = get_queried_object();
+		if ( $term instanceof WP_Term ) {
+			return $term->name . ' - ' . get_bloginfo( 'name' );
+		}
+	}
 
-    return get_the_title($post_id) ?: $title;
+	return get_the_title( $post_id ) ?: $title;
 }
 
 // =============================================================================
@@ -174,206 +177,207 @@ function wrms_auto_og_title(string $title): string
  * categories, tags, first attribute values and brand, at most five. The
  * sync writes them only when the product has no focus keyword yet.
  */
-function wrms_add_secondary_keywords(string $focus_keyword, int $post_id): string
-{
-    if (!wrms_wc_active() || get_post_type($post_id) !== 'product') {
-        return $focus_keyword;
-    }
+function wrms_add_secondary_keywords( string $focus_keyword, int $post_id ): string {
+	if ( ! wrms_wc_active() || get_post_type( $post_id ) !== 'product' ) {
+		return $focus_keyword;
+	}
 
-    $product = wc_get_product($post_id);
-    if (!$product) {
-        return $focus_keyword;
-    }
+	$product = wc_get_product( $post_id );
+	if ( ! $product ) {
+		return $focus_keyword;
+	}
 
-    $keywords = [$focus_keyword];
+	$keywords = [ $focus_keyword ];
 
-    // Add keywords from product categories, leaving out the default "Uncategorized"
-    $categories = wp_get_post_terms($post_id, 'product_cat', [
-        'fields' => 'names',
-        'exclude' => [(int) get_option('default_product_cat', 0)],
-    ]);
-    if (!is_wp_error($categories) && !empty($categories)) {
-        $keywords = [...$keywords, ...array_slice($categories, 0, 2)];
-    }
+	// Add keywords from product categories, leaving out the default "Uncategorized"
+	$categories = wp_get_post_terms(
+		$post_id,
+		'product_cat',
+		[
+			'fields'  => 'names',
+			'exclude' => [ (int) get_option( 'default_product_cat', 0 ) ],
+		]
+	);
+	if ( ! is_wp_error( $categories ) && ! empty( $categories ) ) {
+		$keywords = [ ...$keywords, ...array_slice( $categories, 0, 2 ) ];
+	}
 
-    // Add keywords from product tags
-    $tags = wp_get_post_terms($post_id, 'product_tag', ['fields' => 'names']);
-    if (!is_wp_error($tags) && !empty($tags)) {
-        $keywords = [...$keywords, ...array_slice($tags, 0, 2)];
-    }
+	// Add keywords from product tags
+	$tags = wp_get_post_terms( $post_id, 'product_tag', [ 'fields' => 'names' ] );
+	if ( ! is_wp_error( $tags ) && ! empty( $tags ) ) {
+		$keywords = [ ...$keywords, ...array_slice( $tags, 0, 2 ) ];
+	}
 
-    // Add keywords from product attributes
-    $attributes = $product->get_attributes();
-    foreach ($attributes as $attribute) {
-        if ($attribute instanceof WC_Product_Attribute) {
-            $values = $attribute->get_options();
-            if (!empty($values) && count($keywords) < 6) {
-                // Get term names for taxonomy attributes
-                if ($attribute->is_taxonomy()) {
-                    $terms = wc_get_product_terms($post_id, $attribute->get_name(), ['fields' => 'names']);
-                    if (!empty($terms)) {
-                        $keywords[] = $terms[0];
-                    }
-                } else {
-                    $keywords[] = $values[0];
-                }
-            }
-        }
-    }
+	// Add keywords from product attributes
+	$attributes = $product->get_attributes();
+	foreach ( $attributes as $attribute ) {
+		if ( $attribute instanceof WC_Product_Attribute ) {
+			$values = $attribute->get_options();
+			if ( ! empty( $values ) && count( $keywords ) < 6 ) {
+				// Get term names for taxonomy attributes
+				if ( $attribute->is_taxonomy() ) {
+					$terms = wc_get_product_terms( $post_id, $attribute->get_name(), [ 'fields' => 'names' ] );
+					if ( ! empty( $terms ) ) {
+						$keywords[] = $terms[0];
+					}
+				} else {
+					$keywords[] = $values[0];
+				}
+			}
+		}
+	}
 
-    // Add brand if available
-    $brands = wp_get_post_terms($post_id, 'product_brand', ['fields' => 'names']);
-    if (!is_wp_error($brands) && !empty($brands)) {
-        $keywords[] = $brands[0];
-    }
+	// Add brand if available
+	$brands = wp_get_post_terms( $post_id, 'product_brand', [ 'fields' => 'names' ] );
+	if ( ! is_wp_error( $brands ) && ! empty( $brands ) ) {
+		$keywords[] = $brands[0];
+	}
 
-    // Remove duplicates and limit to 5 keywords
-    $keywords = array_unique(array_filter($keywords));
-    $keywords = array_slice($keywords, 0, 5);
+	// Remove duplicates and limit to 5 keywords
+	$keywords = array_unique( array_filter( $keywords ) );
+	$keywords = array_slice( $keywords, 0, 5 );
 
-    return implode(', ', $keywords);
+	return implode( ', ', $keywords );
 }
 
 // =============================================================================
 // SMART ROBOTS META AUTOMATION
 // =============================================================================
 
-add_filter('rank_math/frontend/robots', 'wrms_smart_robots_meta', 10, 1);
+add_filter( 'rank_math/frontend/robots', 'wrms_smart_robots_meta', 10, 1 );
 
 /**
  * Automatically set robots meta based on content rules.
  */
-function wrms_smart_robots_meta(array $robots): array
-{
-    // Noindex empty product categories
-    if (wrms_wc_active() && is_product_category()) {
-        $term = get_queried_object();
-        if ($term instanceof WP_Term) {
-            $product_count = $term->count;
-            if ($product_count === 0) {
-                $robots['index'] = 'noindex';
-                $robots['follow'] = 'nofollow';
-            }
-        }
-    }
+function wrms_smart_robots_meta( array $robots ): array {
+	// Noindex empty product categories
+	if ( wrms_wc_active() && is_product_category() ) {
+		$term = get_queried_object();
+		if ( $term instanceof WP_Term ) {
+			$product_count = $term->count;
+			if ( $product_count === 0 ) {
+				$robots['index']  = 'noindex';
+				$robots['follow'] = 'nofollow';
+			}
+		}
+	}
 
-    // Noindex out-of-stock products (optional - configurable)
-    if (wrms_wc_active() && is_product() && apply_filters('wrms_noindex_out_of_stock', false)) {
-        $product = wc_get_product(get_queried_object_id());
-        if ($product && !$product->is_in_stock()) {
-            $robots['index'] = 'noindex';
-        }
-    }
+	// Noindex out-of-stock products (optional - configurable)
+	if ( wrms_wc_active() && is_product() && apply_filters( 'wrms_noindex_out_of_stock', false ) ) {
+		$product = wc_get_product( get_queried_object_id() );
+		if ( $product && ! $product->is_in_stock() ) {
+			$robots['index'] = 'noindex';
+		}
+	}
 
-    // Noindex paginated pages beyond page 5
-    if (is_paged()) {
-        $paged = get_query_var('paged', 1);
-        if ($paged > 5) {
-            $robots['index'] = 'noindex';
-            $robots['follow'] = 'follow'; // Still follow links
-        }
-    }
+	// Noindex paginated pages beyond page 5
+	if ( is_paged() ) {
+		$paged = get_query_var( 'paged', 1 );
+		if ( $paged > 5 ) {
+			$robots['index']  = 'noindex';
+			$robots['follow'] = 'follow'; // Still follow links
+		}
+	}
 
-    // Noindex search results
-    if (is_search()) {
-        $robots['index'] = 'noindex';
-        $robots['follow'] = 'nofollow';
-    }
+	// Noindex search results
+	if ( is_search() ) {
+		$robots['index']  = 'noindex';
+		$robots['follow'] = 'nofollow';
+	}
 
-    // Noindex attachment pages
-    if (is_attachment()) {
-        $robots['index'] = 'noindex';
-        $robots['follow'] = 'follow';
-    }
+	// Noindex attachment pages
+	if ( is_attachment() ) {
+		$robots['index']  = 'noindex';
+		$robots['follow'] = 'follow';
+	}
 
-    // Noindex author archives with no posts
-    if (is_author()) {
-        global $wp_query;
-        if ($wp_query->post_count === 0) {
-            $robots['index'] = 'noindex';
-            $robots['follow'] = 'nofollow';
-        }
-    }
+	// Noindex author archives with no posts
+	if ( is_author() ) {
+		global $wp_query;
+		if ( $wp_query->post_count === 0 ) {
+			$robots['index']  = 'noindex';
+			$robots['follow'] = 'nofollow';
+		}
+	}
 
-    // Noindex date archives (optional - often considered low value)
-    if (is_date() && apply_filters('wrms_noindex_date_archives', true)) {
-        $robots['index'] = 'noindex';
-        $robots['follow'] = 'follow';
-    }
+	// Noindex date archives (optional - often considered low value)
+	if ( is_date() && apply_filters( 'wrms_noindex_date_archives', true ) ) {
+		$robots['index']  = 'noindex';
+		$robots['follow'] = 'follow';
+	}
 
-    return $robots;
+	return $robots;
 }
 
 // =============================================================================
 // IMAGE ALT TEXT AUTOMATION
 // =============================================================================
 
-add_filter('wp_get_attachment_image_attributes', 'wrms_auto_image_alt', 10, 3);
+add_filter( 'wp_get_attachment_image_attributes', 'wrms_auto_image_alt', 10, 3 );
 
 /**
  * Automatically generate ALT text for images without one.
  */
-function wrms_auto_image_alt(array $attr, WP_Post $attachment, mixed $size): array
-{
-    // If ALT already exists and is not empty, don't override
-    if (!empty($attr['alt'])) {
-        return $attr;
-    }
+function wrms_auto_image_alt( array $attr, WP_Post $attachment, mixed $size ): array {
+	// If ALT already exists and is not empty, don't override
+	if ( ! empty( $attr['alt'] ) ) {
+		return $attr;
+	}
 
-    $alt_text = '';
+	$alt_text = '';
 
-    // Try to get existing alt from meta
-    $existing_alt = get_post_meta($attachment->ID, '_wp_attachment_image_alt', true);
-    if (!empty($existing_alt)) {
-        $attr['alt'] = $existing_alt;
-        return $attr;
-    }
+	// Try to get existing alt from meta
+	$existing_alt = get_post_meta( $attachment->ID, '_wp_attachment_image_alt', true );
+	if ( ! empty( $existing_alt ) ) {
+		$attr['alt'] = $existing_alt;
+		return $attr;
+	}
 
-    // Check if this image is attached to a product
-    $parent_id = $attachment->post_parent;
-    if ($parent_id && wrms_wc_active() && get_post_type($parent_id) === 'product') {
-        $product = wc_get_product($parent_id);
-        if ($product) {
-            // Check if it's the main product image
-            if ($product->get_image_id() == $attachment->ID) {
-                $alt_text = $product->get_name();
-            } else {
-                // It's a gallery image - add context
-                $alt_text = $product->get_name() . ' - ' . __('Product Image', 'woocommerce-rankmath-sync');
-            }
+	// Check if this image is attached to a product
+	$parent_id = $attachment->post_parent;
+	if ( $parent_id && wrms_wc_active() && get_post_type( $parent_id ) === 'product' ) {
+		$product = wc_get_product( $parent_id );
+		if ( $product ) {
+			// Check if it's the main product image
+			if ( $product->get_image_id() == $attachment->ID ) {
+				$alt_text = $product->get_name();
+			} else {
+				// It's a gallery image - add context
+				$alt_text = $product->get_name() . ' - ' . __( 'Product Image', 'woocommerce-rankmath-sync' );
+			}
 
-            // Add category for more context
-            $categories = wp_get_post_terms($parent_id, 'product_cat', ['fields' => 'names']);
-            if (!is_wp_error($categories) && !empty($categories)) {
-                $alt_text .= ' | ' . $categories[0];
-            }
-        }
-    }
+			// Add category for more context
+			$categories = wp_get_post_terms( $parent_id, 'product_cat', [ 'fields' => 'names' ] );
+			if ( ! is_wp_error( $categories ) && ! empty( $categories ) ) {
+				$alt_text .= ' | ' . $categories[0];
+			}
+		}
+	}
 
-    // Fallback to attachment title
-    if (empty($alt_text)) {
-        $alt_text = $attachment->post_title;
+	// Fallback to attachment title
+	if ( empty( $alt_text ) ) {
+		$alt_text = $attachment->post_title;
 
-        // Clean up filename-based titles
-        $alt_text = str_replace(['-', '_'], ' ', $alt_text);
-        $alt_text = preg_replace('/\d{2,}/', '', $alt_text); // Remove numbers
-        $alt_text = ucwords(trim($alt_text));
-    }
+		// Clean up filename-based titles
+		$alt_text = str_replace( [ '-', '_' ], ' ', $alt_text );
+		$alt_text = preg_replace( '/\d{2,}/', '', $alt_text ); // Remove numbers
+		$alt_text = ucwords( trim( $alt_text ) );
+	}
 
-    $attr['alt'] = $alt_text;
+	$attr['alt'] = $alt_text;
 
-    return $attr;
+	return $attr;
 }
 
 /**
  * Bulk update missing ALT texts for product images.
  */
-function wrms_bulk_update_image_alts(): int
-{
-    global $wpdb;
+function wrms_bulk_update_image_alts(): int {
+	global $wpdb;
 
-    // Find images without ALT text that are attached to products
-    $images = $wpdb->get_results("
+	// Find images without ALT text that are attached to products
+	$images = $wpdb->get_results(
+		"
         SELECT p.ID, p.post_title, p.post_parent
         FROM {$wpdb->posts} p
         LEFT JOIN {$wpdb->postmeta} pm ON p.ID = pm.post_id AND pm.meta_key = '_wp_attachment_image_alt'
@@ -382,54 +386,56 @@ function wrms_bulk_update_image_alts(): int
         AND p.post_parent > 0
         AND (pm.meta_value IS NULL OR pm.meta_value = '')
         LIMIT 100
-    ");
+    "
+	);
 
-    $updated = 0;
+	$updated = 0;
 
-    foreach ($images as $image) {
-        $parent_type = get_post_type($image->post_parent);
+	foreach ( $images as $image ) {
+		$parent_type = get_post_type( $image->post_parent );
 
-        if (wrms_wc_active() && $parent_type === 'product') {
-            $product = wc_get_product($image->post_parent);
-            if ($product) {
-                $alt_text = $product->get_name();
+		if ( wrms_wc_active() && $parent_type === 'product' ) {
+			$product = wc_get_product( $image->post_parent );
+			if ( $product ) {
+				$alt_text = $product->get_name();
 
-                // Add category context
-                $categories = wp_get_post_terms($image->post_parent, 'product_cat', ['fields' => 'names']);
-                if (!is_wp_error($categories) && !empty($categories)) {
-                    $alt_text .= ' | ' . $categories[0];
-                }
+				// Add category context
+				$categories = wp_get_post_terms( $image->post_parent, 'product_cat', [ 'fields' => 'names' ] );
+				if ( ! is_wp_error( $categories ) && ! empty( $categories ) ) {
+					$alt_text .= ' | ' . $categories[0];
+				}
 
-                update_post_meta($image->ID, '_wp_attachment_image_alt', $alt_text);
-                $updated++;
-            }
-        } else {
-            // For non-products, use parent post title
-            $parent_title = get_the_title($image->post_parent);
-            if (!empty($parent_title)) {
-                update_post_meta($image->ID, '_wp_attachment_image_alt', $parent_title);
-                $updated++;
-            }
-        }
-    }
+				update_post_meta( $image->ID, '_wp_attachment_image_alt', $alt_text );
+				++$updated;
+			}
+		} else {
+			// For non-products, use parent post title
+			$parent_title = get_the_title( $image->post_parent );
+			if ( ! empty( $parent_title ) ) {
+				update_post_meta( $image->ID, '_wp_attachment_image_alt', $parent_title );
+				++$updated;
+			}
+		}
+	}
 
-    return $updated;
+	return $updated;
 }
 
 // Add AJAX handler for bulk ALT update
-add_action('wp_ajax_wrms_bulk_update_alts', 'wrms_bulk_update_alts_handler');
-function wrms_bulk_update_alts_handler(): void
-{
-    check_ajax_referer('wrms_nonce', 'nonce');
+add_action( 'wp_ajax_wrms_bulk_update_alts', 'wrms_bulk_update_alts_handler' );
+function wrms_bulk_update_alts_handler(): void {
+	check_ajax_referer( 'wrms_nonce', 'nonce' );
 
-    if (!current_user_can('manage_options')) {
-        wp_send_json_error(['message' => 'Permission denied.']);
-    }
+	if ( ! current_user_can( 'manage_options' ) ) {
+		wp_send_json_error( [ 'message' => 'Permission denied.' ] );
+	}
 
-    $updated = wrms_bulk_update_image_alts();
-    wp_send_json_success([
-        'updated' => $updated,
-        /* translators: %d: number of images updated */
-        'message' => sprintf(__('Updated ALT text for %d images.', 'woocommerce-rankmath-sync'), $updated),
-    ]);
+	$updated = wrms_bulk_update_image_alts();
+	wp_send_json_success(
+		[
+			'updated' => $updated,
+			/* translators: %d: number of images updated */
+			'message' => sprintf( __( 'Updated ALT text for %d images.', 'woocommerce-rankmath-sync' ), $updated ),
+		]
+	);
 }
