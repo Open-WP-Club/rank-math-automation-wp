@@ -21,7 +21,8 @@ function wrms_verify_ajax_request(): void {
  * Get batch size from POST request (clamped between 1-50).
  */
 function wrms_get_batch_size(): int {
-	return min( 50, max( 1, (int) ( $_POST['batch_size'] ?? 10 ) ) );
+	// phpcs:ignore WordPress.Security.NonceVerification.Missing -- only called by handlers after wrms_verify_ajax_request().
+	return min( 50, max( 1, absint( $_POST['batch_size'] ?? 10 ) ) );
 }
 
 /**
@@ -110,7 +111,7 @@ function wrms_send_batch_response( array $processed_items, string $item_key ): v
 add_action( 'wp_ajax_wrms_update_auto_sync', 'wrms_update_auto_sync_handler' );
 function wrms_update_auto_sync_handler(): void {
 	wrms_verify_ajax_request();
-	$auto_sync = sanitize_text_field( $_POST['auto_sync'] ?? '0' );
+	$auto_sync = sanitize_text_field( wp_unslash( $_POST['auto_sync'] ?? '0' ) );
 	update_option( 'wrms_auto_sync', $auto_sync );
 	wp_send_json_success();
 }
@@ -352,9 +353,9 @@ add_action( 'wp_ajax_wrms_get_urls', 'wrms_get_urls_handler' );
 function wrms_get_urls_handler(): void {
 	wrms_verify_ajax_request();
 
-	$offset     = (int) ( $_POST['offset'] ?? 0 );
-	$chunk_size = (int) ( $_POST['chunk_size'] ?? 100 );
-	$url_types  = (array) ( $_POST['url_types'] ?? [] );
+	$offset     = absint( $_POST['offset'] ?? 0 );
+	$chunk_size = absint( $_POST['chunk_size'] ?? 100 );
+	$url_types  = array_map( 'sanitize_key', (array) wp_unslash( $_POST['url_types'] ?? [] ) );
 
 	$urls  = [];
 	$total = 0;
@@ -404,12 +405,12 @@ add_action( 'wp_ajax_wrms_save_automation_settings', 'wrms_save_automation_setti
 function wrms_save_automation_settings_handler(): void {
 	wrms_verify_ajax_request();
 
-	$noindex_out_of_stock  = sanitize_text_field( $_POST['noindex_out_of_stock'] ?? '0' );
-	$noindex_date_archives = sanitize_text_field( $_POST['noindex_date_archives'] ?? '1' );
+	$noindex_out_of_stock  = sanitize_text_field( wp_unslash( $_POST['noindex_out_of_stock'] ?? '0' ) );
+	$noindex_date_archives = sanitize_text_field( wp_unslash( $_POST['noindex_date_archives'] ?? '1' ) );
 
 	update_option( 'wrms_noindex_out_of_stock', $noindex_out_of_stock );
 	update_option( 'wrms_noindex_date_archives', $noindex_date_archives );
-	update_option( 'wrms_keep_data', 'yes' === ( $_POST['keep_data'] ?? 'no' ) ? 'yes' : 'no' );
+	update_option( 'wrms_keep_data', 'yes' === sanitize_key( wp_unslash( $_POST['keep_data'] ?? 'no' ) ) ? 'yes' : 'no' );
 
 	wp_send_json_success( [ 'message' => 'Automation settings saved.' ] );
 }

@@ -26,4 +26,14 @@
 			</property>
 		</properties>
 	</rule>
+
+	<!-- Every AJAX handler starts with wrms_verify_ajax_request(), which calls
+	     check_ajax_referer() and current_user_can(). -->
+	<rule ref="WordPress.Security.NonceVerification">
+		<properties>
+			<property name="customNonceVerificationFunctions" type="array">
+				<element value="wrms_verify_ajax_request"/>
+			</property>
+		</properties>
+	</rule>
 </ruleset>
