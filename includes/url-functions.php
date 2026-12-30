@@ -115,6 +115,5 @@ function wrms_url_exists( $url ) {
 	if ( $post_id ) {
 		return true;
 	}
-	$sql = $wpdb->prepare( "SELECT COUNT(*) FROM $wpdb->posts WHERE guid = %s", $url );
-	return (bool) $wpdb->get_var( $sql );
+	return (bool) $wpdb->get_var( $wpdb->prepare( "SELECT COUNT(*) FROM {$wpdb->posts} WHERE guid = %s", $url ) );
 }
