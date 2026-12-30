@@ -1,0 +1,13 @@
+includes:
+	- vendor/openwpclub/dev-tools/phpstan/openwpclub.neon
+	- phpstan-baseline.neon
+
+parameters:
+	paths:
+		- woocommerce-rankmath-sync.php
+		- uninstall.php
+		- includes
+		- admin
+		- public
+	scanFiles:
+		- tests/stubs/rank-math.php

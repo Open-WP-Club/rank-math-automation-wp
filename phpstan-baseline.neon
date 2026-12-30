@@ -1,0 +1,97 @@
+parameters:
+	ignoreErrors:
+		-
+			message: '#^Function wc_get_product not found\.$#'
+			identifier: function.notFound
+			count: 1
+			path: admin/ajax-handlers.php
+
+		-
+			message: '#^Parameter \#1 \$args of function wp_count_terms expects array\{taxonomy\?\: array\<string\>\|string, object_ids\?\: array\<int\>\|int, orderby\?\: string, order\?\: string, hide_empty\?\: bool\|int, include\?\: array\<int\>\|string, exclude\?\: array\<int\>\|string, exclude_tree\?\: array\<int\>\|string, \.\.\.\}, ''product_cat'' given\.$#'
+			identifier: argument.type
+			count: 1
+			path: admin/ajax-handlers.php
+
+		-
+			message: '#^Call to static method get_base_url\(\) on an unknown class RankMath\\Sitemap\\Router\.$#'
+			identifier: class.notFound
+			count: 1
+			path: includes/class-wrms-sitemap-provider.php
+
+		-
+			message: '#^Parameter \#1 \$args of function wp_count_terms expects array\{taxonomy\?\: array\<string\>\|string, object_ids\?\: array\<int\>\|int, orderby\?\: string, order\?\: string, hide_empty\?\: bool\|int, include\?\: array\<int\>\|string, exclude\?\: array\<int\>\|string, exclude_tree\?\: array\<int\>\|string, \.\.\.\}, ''category'' given\.$#'
+			identifier: argument.type
+			count: 1
+			path: includes/helpers.php
+
+		-
+			message: '#^Parameter \#1 \$args of function wp_count_terms expects array\{taxonomy\?\: array\<string\>\|string, object_ids\?\: array\<int\>\|int, orderby\?\: string, order\?\: string, hide_empty\?\: bool\|int, include\?\: array\<int\>\|string, exclude\?\: array\<int\>\|string, exclude_tree\?\: array\<int\>\|string, \.\.\.\}, ''post_tag'' given\.$#'
+			identifier: argument.type
+			count: 1
+			path: includes/helpers.php
+
+		-
+			message: '#^Ternary operator condition is always true\.$#'
+			identifier: ternary.alwaysTrue
+			count: 1
+			path: includes/helpers.php
+
+		-
+			message: '#^Parameter \#1 \$args of function wp_count_terms expects array\{taxonomy\?\: array\<string\>\|string, object_ids\?\: array\<int\>\|int, orderby\?\: string, order\?\: string, hide_empty\?\: bool\|int, include\?\: array\<int\>\|string, exclude\?\: array\<int\>\|string, exclude_tree\?\: array\<int\>\|string, \.\.\.\}, ''product_cat'' given\.$#'
+			identifier: argument.type
+			count: 1
+			path: includes/statistics.php
+
+		-
+			message: '#^Call to method get_name\(\) on an unknown class WC_Product_Attribute\.$#'
+			identifier: class.notFound
+			count: 1
+			path: public/rank-math-filters.php
+
+		-
+			message: '#^Call to method get_options\(\) on an unknown class WC_Product_Attribute\.$#'
+			identifier: class.notFound
+			count: 1
+			path: public/rank-math-filters.php
+
+		-
+			message: '#^Call to method is_taxonomy\(\) on an unknown class WC_Product_Attribute\.$#'
+			identifier: class.notFound
+			count: 1
+			path: public/rank-math-filters.php
+
+		-
+			message: '#^Class WC_Product_Attribute not found\.$#'
+			identifier: class.notFound
+			count: 1
+			path: public/rank-math-filters.php
+
+		-
+			message: '#^Function get_woocommerce_currency_symbol not found\.$#'
+			identifier: function.notFound
+			count: 1
+			path: public/rank-math-filters.php
+
+		-
+			message: '#^Function is_product not found\.$#'
+			identifier: function.notFound
+			count: 4
+			path: public/rank-math-filters.php
+
+		-
+			message: '#^Function is_product_category not found\.$#'
+			identifier: function.notFound
+			count: 4
+			path: public/rank-math-filters.php
+
+		-
+			message: '#^Function wc_get_product not found\.$#'
+			identifier: function.notFound
+			count: 7
+			path: public/rank-math-filters.php
+
+		-
+			message: '#^Function wc_get_product_terms not found\.$#'
+			identifier: function.notFound
+			count: 1
+			path: public/rank-math-filters.php
